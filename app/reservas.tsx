@@ -11,6 +11,7 @@ export default function Reservas(){const {token,usuario,salir}=useSession();cons
  useFocusEffect(useCallback(()=>{void cargar()},[cargar]))
  if(!token)return <Redirect href="/login"/>
  return <ScrollView contentContainerStyle={s.container}><Text style={s.title}>Mis reservas</Text><Text style={s.text}>{usuario?.email}</Text><Pressable onPress={()=>void salir().catch(()=>setError('No se pudo borrar la sesión guardada.'))}><Text style={s.link}>Cerrar sesión</Text></Pressable>
+ <Pressable disabled={loading} onPress={()=>void cargar()}><Text style={s.link}>Actualizar reservas</Text></Pressable>
  {!usuario?.pasajeroId&&<Text style={s.error}>Tu cuenta no tiene un pasajero vinculado. Inicia sesión con una cuenta de cliente.</Text>}
  {loading&&<ActivityIndicator/>}{!!error&&<><Text style={s.error}>{error}</Text><Pressable onPress={()=>void cargar()}><Text style={s.link}>Reintentar</Text></Pressable></>}
  {!loading&&!error&&!!usuario?.pasajeroId&&items.length===0&&<Text style={s.text}>Todavía no tienes reservas.</Text>}

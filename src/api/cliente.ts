@@ -6,7 +6,7 @@ export async function request<T>(path: string, token?: string, options: RequestI
  try {
   const response = await fetch(base + path, {...options, signal: controller.signal, headers: {'Accept': 'application/json', 'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {}), ...options.headers}})
   const body = await response.json().catch(() => null)
-  if (!response.ok) throw new ApiError(response.status === 401 ? 'Sesión no válida o expirada.' : response.status >= 500 ? 'El servicio tuvo un problema.' : body?.error?.mensaje || 'No se pudo completar la solicitud.', response.status)
+  if (!response.ok) throw new ApiError(response.status === 401 ? (path === '/auth/login' ? 'Correo o contraseña incorrectos.' : 'Sesión no válida o expirada.') : response.status >= 500 ? 'El servicio tuvo un problema.' : body?.error?.mensaje || 'No se pudo completar la solicitud.', response.status)
   if (!body || body.ok !== true || !('data' in body)) throw new ApiError('Respuesta inválida del servicio.')
   return body.data as T
  } catch (error) { if (error instanceof ApiError) throw error; throw new ApiError('No se pudo conectar con el servicio. Revisa la dirección y la red.') } finally { clearTimeout(timer) }

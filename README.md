@@ -25,4 +25,8 @@ Con cuenta de Expo y EAS CLI: `npx eas-cli@latest build:configure`, seguido de `
 
 ## Estado de verificación
 
-La instalación de dependencias, compilación, APK y prueba en dispositivo no se pudieron ejecutar en el entorno de creación porque el registro npm no era accesible. Antes de entregar, verificar login, sesión expirada, conexión a API real, cancelación, permiso denegado, QR y áreas seguras en un teléfono real.
+La prueba `npm run test:contrato` pasó usando el cliente móvil y los controladores reales de Express, autenticación JWT y dominio, con datos aislados en memoria y transporte dentro del proceso. Verifica login, contraseña incorrecta, lista vacía, creación con el contrato del portal, consulta/cancelación móvil, agenda/detalle de administrador, rechazo de acceso ajeno, token inválido, fecha inválida y cancelación repetida. No verifica red, MySQL, interfaces nativas ni cámara.
+
+El backend remoto de `feat-servicio` ya incluye los listados administrativos `GET /reservas` y `GET /pasajeros`, incorporados en `9511e4d`. Se conservó esa implementación del equipo. Las pruebas usan una carpeta hermana llamada `servicio-worktree` con esa rama y sus dependencias instaladas.
+
+Para probar HTTP real ejecuta `npm run test:integracion`. El entorno de creación impide conexiones locales (EACCES) y acceso al registro npm (ENOTFOUND), por lo que no se pudieron verificar instalación de dependencias Expo, compilación móvil, APK ni teléfono. Antes de entregar, verificar conexión a API/MySQL real, permisos, QR y áreas seguras en un teléfono real. Expo SDK 54 necesita una versión compatible de Expo Go o un build propio.
