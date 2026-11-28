@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+.env
+.env.*
+!.env.example

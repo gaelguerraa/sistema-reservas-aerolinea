@@ -1,0 +1,14 @@
+import {useCallback,useState} from 'react'
+import {Redirect, useFocusEffect, useLocalSearchParams} from 'expo-router'
+import {ActivityIndicator, Alert, Pressable, ScrollView, Text} from 'react-native'
+import {obtenerReserva,obtenerVuelo,cancelarReserva} from '../../src/api/reservas'
+import {ApiError} from '../../src/api/cliente'
+import {useSession} from '../../src/session/context'
+import {styles as s} from '../../src/components/styles'
+import type {Reserva,Vuelo} from '../../src/types/api'
+export default function Detalle(){const {id}=useLocalSearchParams<{id:string}>();const {token,salir}=useSession();const [reserva,setReserva]=useState<Reserva|null>(null);const [vuelo,setVuelo]=useState<Vuelo|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(false);const [busy,setBusy]=useState(false)
+ const cargar=useCallback(async()=>{if(!token||!id)return;setLoading(true);setError('');try{const r=await obtenerReserva(id,token);setReserva(r);try{setVuelo(await obtenerVuelo(r.vueloId))}catch{setVuelo(null)}}catch(e){if(e instanceof ApiError&&e.status===401){await salir();return}setError(e instanceof Error?e.message:'No se pudo cargar la reserva.')}finally{setLoading(false)}},[id,token])
+ useFocusEffect(useCallback(()=>{void cargar()},[cargar]))
+ async function cancelar(){if(!token||!reserva)return;setBusy(true);try{setReserva(await cancelarReserva(reserva.id,token));Alert.alert('Reserva cancelada','El servicio confirmó la cancelación.')}catch(e){if(e instanceof ApiError&&e.status===401){await salir();return}Alert.alert('No se pudo cancelar',e instanceof Error?e.message:'Inténtalo de nuevo.');void cargar()}finally{setBusy(false)}}
+ if(!token)return <Redirect href="/login"/>
+ return <ScrollView contentContainerStyle={s.container}><Text style={s.title}>Detalle de reserva</Text>{loading&&<ActivityIndicator/>}{!!error&&<><Text style={s.error}>{error}</Text><Pressable onPress={()=>void cargar()}><Text style={s.link}>Reintentar</Text></Pressable></>}{reserva&&!error&&<><Text style={s.text}>{vuelo?`${vuelo.origen} → ${vuelo.destino}`:`Vuelo ${reserva.vueloId}`}</Text><Text style={s.text}>Estado: {reserva.estado}</Text><Text style={s.text}>Código: {reserva.id}</Text><Text style={s.text}>Asiento: {vuelo?.asientos?.find(a=>a.id===reserva.asientoId)?.numero || reserva.asientoId}</Text>{vuelo&&<Text style={s.text}>Salida: {vuelo.fecha.slice(0,10)} · {vuelo.hora}</Text>}{(reserva.estado==='PENDIENTE'||reserva.estado==='CONFIRMADA')&&<Pressable disabled={busy} style={s.button} onPress={()=>Alert.alert('Cancelar reserva','¿Deseas cancelar esta reserva?', [{text:'Conservar',style:'cancel'},{text:'Sí, cancelar',style:'destructive',onPress:()=>void cancelar()}])}><Text style={s.buttonText}>{busy?'Cancelando…':'Cancelar reserva'}</Text></Pressable>}</>}</ScrollView>}
