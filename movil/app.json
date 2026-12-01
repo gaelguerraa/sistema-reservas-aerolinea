@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Aerolínea Móvil",
+    "slug": "aerolinea-movil",
+    "scheme": "aerolinea",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "plugins": ["expo-router", ["expo-camera", {"recordAudioAndroid": false, "cameraPermission": "Permite usar la cámara para leer el código de tu reserva."}], "expo-secure-store", ["expo-build-properties", {"android": {"usesCleartextTraffic": true}}]],
+    "android": {"package": "com.equipo.aerolineamovil"}
+  }
+}
